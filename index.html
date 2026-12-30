@@ -1,16 +1,25 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Юридичний помічник</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e8ede8;--card:#f5f7f4;--ink:#1f2d25;--moss:#2f4a3c;--sage:#d5e0d6;--line:#c3d0c5;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#17201b;--card:#202b25;--ink:#e3ebe4;--moss:#4f6f5d;--sage:#2b3a31;--line:#3a4b40;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
-main{max-width:520px;margin:auto}h1{font:600 24px/1.25 Georgia,serif;margin:0 0 16px}
-button{width:100%;border:0;border-radius:14px;padding:15px 16px;margin-bottom:10px;font:600 16px system-ui;background:var(--sage);color:var(--ink);text-align:left;cursor:pointer}
-button.red{background:#9c3b32;color:#fff}button.primary{background:var(--moss);color:#fff;text-align:center}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
-.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;white-space:pre-line}
-label{display:block;margin:0 0 12px}input,textarea,select{width:100%;margin-top:4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px system-ui}
-label.ok{display:flex;gap:10px}label.ok input{width:20px;flex:none}
+:root{--bg:#eef1ec;--card:#fafbf8;--ink:#1c2a22;--muted:#5c6b60;--moss:#2f4a3c;--line:#d3dcd3;--brass:#7d6530;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#131a16;--card:#1d2821;--ink:#eef1ec;--muted:#a3b2a7;--moss:#3f6250;--line:#2f3f35;--brass:#cdb67f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 Manrope,system-ui,sans-serif;padding:24px 18px calc(32px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:auto}
+h1{font:700 27px/1.25 Lora,Georgia,serif;margin:0 0 20px}
+h1::after{content:"";display:block;width:44px;height:3px;margin-top:12px;background:var(--brass)}
+button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin-bottom:10px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:600 16px/1.35 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer}
+button::after{content:"›";font-size:22px;line-height:1;color:var(--brass)}
+button:active{opacity:.75}
+button.primary,button.red{justify-content:center;border-color:transparent;color:#fff;text-align:center}
+button.primary{background:var(--moss)}button.red{background:#96372f}
+button.primary::after,button.red::after{content:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:14px;padding:18px;margin-bottom:14px;white-space:pre-line;overflow-wrap:anywhere}
+label{display:block;margin:0 0 14px;font-weight:600;font-size:14px;color:var(--muted)}
+input,textarea,select{width:100%;margin-top:6px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:400 16px Manrope,system-ui,sans-serif}
+label.ok{display:flex;gap:10px}label.ok input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--moss)}
 </style></head><body><main id="app"></main>
 <script>
 const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready();tg.expand()}
@@ -35,10 +44,11 @@ req:{t:'Запити',x:'Публічна інформація: 5 робочих
 const app=document.getElementById('app');
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const btn=(p,t,c='')=>`<button class="${c}" data-p="${p}">${t}</button>`;
+P.priv={t:'Конфіденційність',x:'Хто отримує дані\n• Заявку адвокату бачать адвокати-партнери в закритій групі Telegram. Після прийняття адвокат отримує повний текст і ваш контакт.\n• Звернення до журналістів бачить редакція. Якщо ви не вказали контакт, бот не повідомляє, хто писав.\n\nДе зберігаються\n• Бот працює на сервері Railway у США. Неприйняті заявки зберігаються там з текстом, контактом і Telegram ID. Після прийняття вони видаляються з бази. Старші за 30 днів видаляються під час перезапуску бота.\n• Повідомлення в Telegram залишаються в чатах, доки їх не видалять.\n\nЩо не варто надсилати\nПаспортні дані, номери документів, відомості про розташування військ.\n\nЯк видалити свої дані\nНапишіть: [контакт відповідальної особи].'};
 const nav=()=>btn('form','Написати адвокату','primary')+btn('home','Назад у меню');
 function back(f){if(tg){tg.BackButton.offClick(home);f?tg.BackButton.show():tg.BackButton.hide();if(f)tg.BackButton.onClick(home)}}
-function home(){back(false);app.innerHTML='<h1>Чим допомогти?</h1>'+btn('search','🚨 Обшук: що робити','red')+btn('service','🪖 Служба')+btn('pay','💰 Виплати')+btn('refuse','📝 Відмовили у виплаті')+btn('court','🏛 Судова практика')+btn('req','📄 Запити')+btn('press','🗞 Звернення до журналістів')+btn('form','⚖️ Написати адвокату','primary')}
-function page(k){if(k==='refuse')return refuse();if(k==='copy')return copy();if(k==='press')return press();if(k==='jsend')return jsend();back(true);const p=P[k];app.innerHTML=`<h1>${p.t}</h1>`+(p.k?p.k.map(i=>btn(i,i==='refuse'?'📝 Відмовили у виплаті':P[i].t)).join(''):`<div class="card">${esc(p.x+N)}</div>`)+nav()}
+function home(){back(false);app.innerHTML='<h1>Чим допомогти?</h1>'+btn('search','Обшук: що робити','red')+btn('service','Служба')+btn('pay','Виплати')+btn('refuse','Відмовили у виплаті')+btn('court','Судова практика')+btn('req','Запити')+btn('press','Звернення до журналістів')+btn('form','Написати адвокату','primary')+btn('priv','Конфіденційність')}
+function page(k){if(k==='refuse')return refuse();if(k==='copy')return copy();if(k==='press')return press();if(k==='jsend')return jsend();back(true);const p=P[k];app.innerHTML=`<h1>${p.t}</h1>`+(p.k?p.k.map(i=>btn(i,i==='refuse'?'Відмовили у виплаті':P[i].t)).join(''):`<div class="card">${esc(p.x+(k==='priv'?'':N))}</div>`)+nav()}
 function refuse(){back(true);app.innerHTML=`<h1>Відмовили у виплаті</h1><div class="card">1. Попросіть письмову відмову з причинами.\n2. Зберіть накази, довідки та виписки.\n3. Подайте звернення (чернетка нижче). Якщо ви служите, подайте також рапорт.\n4. Строки звернення до суду обмежені: не зволікайте з консультацією.</div>
 <label>Куди звертаєтесь<input id="w" placeholder="Командиру в/ч …"></label><label>Яка виплата<input id="v" placeholder="додаткова винагорода"></label><label>За який період<input id="pr" placeholder="березень–квітень 2026"></label>`+btn('copy','Скласти й скопіювати','primary')+'<div class="card" id="out" hidden></div><p id="e" role="status"></p>'+nav()}
 function copy(){const g=i=>document.getElementById(i).value.trim()||'[заповніть]';const t=`${g('w')}\nвід [ПІБ, адреса, телефон]\n\nЗВЕРНЕННЯ\n\nМені не виплатили (відмовили у виплаті): ${g('v')} за період: ${g('pr')}.\n\nПрошу:\n1. Перевірити право на виплату та провести нарахування.\n2. У разі відмови надати письмову відповідь із причинами та правовими підставами.\n3. Надати довідку про нараховані та виплачені суми за цей період.\n\nВідповідь прошу надати у строк, визначений Законом України «Про звернення громадян».\n\nДодатки: [перелік]\n\nДата ______   Підпис ______`;
