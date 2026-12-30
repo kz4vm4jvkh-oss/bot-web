@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
 main{max-width:520px;margin:auto}h1{font:600 24px/1.25 Georgia,serif;margin:0 0 16px}
 button{width:100%;border:0;border-radius:14px;padding:15px 16px;margin-bottom:10px;font:600 16px system-ui;background:var(--sage);color:var(--ink);text-align:left;cursor:pointer}
-button.primary{background:var(--moss);color:#fff;text-align:center}
+button.red{background:#9c3b32;color:#fff}button.primary{background:var(--moss);color:#fff;text-align:center}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
 .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;white-space:pre-line}
 label{display:block;margin:0 0 12px}input,textarea,select{width:100%;margin-top:4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px system-ui}
@@ -14,16 +14,31 @@ label.ok{display:flex;gap:10px}label.ok input{width:20px;flex:none}
 </style></head><body><main id="app"></main>
 <script>
 const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready();tg.expand()}
+const N='\n\nПеревірено: 30.12.2026. Це довідка, а не консультація. Звірте чинну редакцію закону.';
 const P={
-search:["Обшук","Зберігайте спокій і не чиніть фізичного опору.\n\n1. Попросіть ухвалу та її копію. У невідкладних випадках (ч. 3 ст. 233 КПК) обшук можуть почати без неї.\n2. Одразу телефонуйте адвокату.\n3. Запишіть прізвища та посади.\n4. Стежте, де шукають і що вилучають.\n5. Ви не зобов’язані свідчити проти себе та близьких.\n6. Впишіть зауваження в протокол і отримайте копію.\n\nОснова: ст. 233–236 КПК, ст. 63 Конституції."],
-service:["Служба","Відстрочка: підстави визначає ст. 23 Закону «Про мобілізаційну підготовку та мобілізацію», порядок — постанова КМУ № 560. Заяву подають через ЦНАП.\n\nЗвільнення зі служби: підстави визначає ст. 26 Закону «Про військовий обов’язок і військову службу»."],
-pay:["Виплати","Грошове забезпечення: наказ МОУ № 260.\nДодаткова винагорода: постанова КМУ № 168.\nОГД: постанови КМУ № 168 і № 975. 15 млн грн виплачують не в кожному випадку смерті під час служби.\n\nЯкщо вам відмовили, попросіть письмове рішення та зверніться до адвоката."],
-req:["Запити","Публічна інформація: відповідь за 5 робочих днів, в окремих випадках 48 годин або до 20 робочих днів (ст. 20 Закону «Про доступ до публічної інформації»).\n\nЗвернення громадянина: до 1 місяця, не більше 45 днів.\n\nАдвокатський запит: 5 робочих днів, можливе продовження до 20."]};
+search:{t:'Обшук',x:'Зберігайте спокій і не чиніть фізичного опору.\n\n1. Попросіть ухвалу та її копію. У невідкладних випадках (ч. 3 ст. 233 КПК) обшук можуть почати без неї.\n2. Одразу телефонуйте адвокату.\n3. Запишіть прізвища та посади.\n4. Стежте, де шукають і що вилучають.\n5. Ви не зобов’язані свідчити проти себе та близьких.\n6. Впишіть зауваження в протокол і отримайте копію.\n\nОснова: ст. 233–236 КПК, ст. 63 Конституції.'},
+service:{t:'Служба',k:['fam','health','study','how','free']},
+fam:{t:'Відстрочка: сім’я',x:'Серед підстав (ч. 1 ст. 23 Закону про мобілізацію):\n\n• троє і більше дітей до 18 років, якщо немає боргу з аліментів понад 3 місяці (п. 3);\n• самостійне виховання дитини у визначених законом випадках (п. 4);\n• виховання дитини з інвалідністю до 18 років (п. 5).\n\nДокументи: свідоцтва про народження та документи, що підтверджують вашу підставу.'},
+health:{t:'Відстрочка: здоров’я',x:'Право мають особи з інвалідністю, а також визнані ВЛК тимчасово непридатними на 6–12 місяців (п. 2 ч. 1 ст. 23).\n\nДокументи: підтвердження інвалідності або постанова ВЛК.'},
+study:{t:'Відстрочка: навчання',x:'Серед підстав ст. 23: здобувачі освіти денної або дуальної форми та аспіранти за умов, визначених законом.\n\nЗверніть увагу на рівень освіти: не кожне повторне навчання дає відстрочку.\n\nДокументи: довідка закладу освіти.'},
+how:{t:'Як подати на відстрочку',x:'1. Знайдіть свою підставу в ст. 23.\n2. Зберіть документи.\n3. Подайте заяву через ЦНАП (порядок: постанова КМУ № 560).\n4. Збережіть підтвердження подання.\n5. Якщо відмовили, попросіть письмове рішення з причинами.'},
+free:{t:'Звільнення зі служби',x:'Підстави визначає ст. 26 Закону «Про військовий обов’язок і військову службу». Звичайний шлях: рапорт командиру з копіями документів.\n\nЗбережіть копію рапорту з відміткою про отримання.'},
+pay:{t:'Виплати',k:['money','ogd','refuse']},
+money:{t:'Грошове та бойові',x:'Грошове забезпечення: наказ МОУ № 260.\nДодаткова винагорода: постанова КМУ № 168.\n\nЩо перевірити: накази про участь у бойових діях, період, суми у виписці. Попросіть довідку про нарахування.'},
+ogd:{t:'ОГД',x:'Одноразова грошова допомога: постанови КМУ № 168 і № 975. 15 млн грн виплачують не в кожному випадку смерті під час служби.\n\nДокументи залежать від підстави: свідоцтво про смерть або висновок про інвалідність, документи родинного зв’язку, рішення про причину.'},
+req:{t:'Запити',x:'Публічна інформація: 5 робочих днів, в окремих випадках 48 годин або до 20 робочих днів (ст. 20 Закону «Про доступ до публічної інформації»).\n\nЗвернення громадянина: до 1 місяця, не більше 45 днів.\n\nАдвокатський запит: 5 робочих днів, можливе продовження до 20.'}};
 const app=document.getElementById('app');
-const esc=s=>s.replace(/</g,'&lt;');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const btn=(p,t,c='')=>`<button class="${c}" data-p="${p}">${t}</button>`;
+const nav=()=>btn('form','Написати адвокату','primary')+btn('home','Назад у меню');
 function back(f){if(tg){tg.BackButton.offClick(home);f?tg.BackButton.show():tg.BackButton.hide();if(f)tg.BackButton.onClick(home)}}
-function home(){back(false);app.innerHTML='<h1>Чим допомогти?</h1>'+Object.entries(P).map(([k,v])=>`<button data-p="${k}">${v[0]}</button>`).join('')+'<button class="primary" data-p="form">Написати адвокату</button>'}
-function page(k){back(true);app.innerHTML=`<h1>${P[k][0]}</h1><div class="card">${esc(P[k][1])}\n\nПеревірено: 28.12.2026. Це довідка, а не консультація.</div><button class="primary" data-p="form">Написати адвокату</button><button data-p="home">Назад у меню</button>`}
+function home(){back(false);app.innerHTML='<h1>Чим допомогти?</h1>'+btn('search','🚨 Обшук: що робити','red')+btn('service','🪖 Служба')+btn('pay','💰 Виплати')+btn('refuse','📝 Відмовили у виплаті')+btn('req','📄 Запити')+btn('form','⚖️ Написати адвокату','primary')}
+function page(k){if(k==='refuse')return refuse();if(k==='copy')return copy();back(true);const p=P[k];app.innerHTML=`<h1>${p.t}</h1>`+(p.k?p.k.map(i=>btn(i,i==='refuse'?'📝 Відмовили у виплаті':P[i].t)).join(''):`<div class="card">${esc(p.x+N)}</div>`)+nav()}
+function refuse(){back(true);app.innerHTML=`<h1>Відмовили у виплаті</h1><div class="card">1. Попросіть письмову відмову з причинами.\n2. Зберіть накази, довідки та виписки.\n3. Подайте звернення (чернетка нижче). Якщо ви служите, подайте також рапорт.\n4. Строки звернення до суду обмежені: не зволікайте з консультацією.</div>
+<label>Куди звертаєтесь<input id="w" placeholder="Командиру в/ч …"></label><label>Яка виплата<input id="v" placeholder="додаткова винагорода"></label><label>За який період<input id="pr" placeholder="березень–квітень 2026"></label>`+btn('copy','Скласти й скопіювати','primary')+'<div class="card" id="out" hidden></div><p id="e" role="status"></p>'+nav()}
+function copy(){const g=i=>document.getElementById(i).value.trim()||'[заповніть]';const t=`${g('w')}\nвід [ПІБ, адреса, телефон]\n\nЗВЕРНЕННЯ\n\nМені не виплатили (відмовили у виплаті): ${g('v')} за період: ${g('pr')}.\n\nПрошу:\n1. Перевірити право на виплату та провести нарахування.\n2. У разі відмови надати письмову відповідь із причинами та правовими підставами.\n3. Надати довідку про нараховані та виплачені суми за цей період.\n\nВідповідь прошу надати у строк, визначений Законом України «Про звернення громадян».\n\nДодатки: [перелік]\n\nДата ______   Підпис ______`;
+const o=document.getElementById('out');o.hidden=false;o.textContent=t;const say=m=>document.getElementById('e').textContent=m;
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>say('Скопійовано. Перевірте текст перед подачею.'),()=>say('Виділіть текст і скопіюйте вручну.'))}
 function form(){back(true);app.innerHTML=`<h1>Заявка адвокату</h1>
 <label>Тема<select id="t"><option>Обшук</option><option>Служба</option><option>Виплати</option><option>Запити</option><option>Інше</option></select></label>
 <label>Місто або область<input id="c" maxlength="60"></label>
@@ -36,6 +51,6 @@ if(!v('c')||!v('d')||!v('k'))return say('Заповніть місто, опис
 if(!document.getElementById('ok').checked)return say('Позначте згоду на передачу даних.');
 if(!tg||tg.platform==="unknown")return say('Відкрийте форму з бота в Telegram.');
 tg.sendData(JSON.stringify({t:v('t'),c:v('c'),d:v('d'),k:v('k')}))}
-app.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;p==='home'?home():p==='form'?form():p==='send'?send():page(p);if(p!=='send')scrollTo(0,0)});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;p==='home'?home():p==='form'?form():p==='send'?send():page(p);if(p!=='send'&&p!=='copy')scrollTo(0,0)});
 home();
 </script></body></html>
