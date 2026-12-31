@@ -46,7 +46,7 @@ req:{t:'Запити',x:'Публічна інформація: 5 робочих
 const app=document.getElementById('app');
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const btn=(p,t,c='')=>`<button class="${c}" data-p="${p}">${t}</button>`;
-P.priv={t:'Конфіденційність',x:'Хто отримує дані\n• Заявку адвокату бачать адвокати-партнери в закритій групі Telegram. Після прийняття адвокат отримує повний текст і ваш контакт.\n• Звернення до журналістів бачить редакція. Якщо ви не вказали контакт, бот не повідомляє, хто писав.\n\nДе зберігаються\n• Бот працює на сервері Railway у США. Неприйняті заявки зберігаються там з текстом, контактом і Telegram ID. Після прийняття вони видаляються з бази. Старші за 30 днів видаляються під час перезапуску бота.\n• Повідомлення в Telegram залишаються в чатах, доки їх не видалять.\n\nЩо не варто надсилати\nПаспортні дані, номери документів, відомості про розташування військ.\n\nЯк видалити свої дані\nНапишіть: @MSK0073 у Telegram.'};
+P.priv={t:'Конфіденційність',x:'Хто отримує дані\n• Заявку адвокату бачать адвокати-партнери в закритій групі Telegram. Адвокат отримує текст, але не ваш контакт: переписка йде через бота. Бот не зберігає зміст переписки, але веде журнал справ: Telegram ID, дати, статус, оцінку та скарги.\n• Звернення до журналістів бачить редакція. Якщо ви не вказали контакт, бот не повідомляє, хто писав.\n\nДе зберігаються\n• Бот працює на сервері Railway у США. Неприйняті заявки зберігаються там з текстом, контактом і Telegram ID. Після прийняття вони видаляються з бази. Старші за 30 днів видаляються під час перезапуску бота.\n• Повідомлення в Telegram залишаються в чатах, доки їх не видалять.\n\nЩо не варто надсилати\nПаспортні дані, номери документів, відомості про розташування військ.\n\nЯк видалити свої дані\nНапишіть: @MSK0073 у Telegram.'};
 const nav=()=>btn('form','Написати адвокату','primary')+btn('home','Назад у меню');
 function back(f){if(tg){tg.BackButton.offClick(home);f?tg.BackButton.show():tg.BackButton.hide();if(f)tg.BackButton.onClick(home)}}
 function home(){back(false);app.innerHTML='<h1>Чим допомогти?</h1>'+btn('form','Написати нашому адвокату','primary')+btn('search','Обшук: що робити','red')+btn('service','Служба')+btn('pay','Виплати')+btn('refuse','Відмовили у виплаті')+btn('court','Судова практика')+btn('req','Запити')+btn('press','Звернення до журналістів')+'<a class="link" href="https://t.me/pravo_poruch" target="_blank" rel="noopener">Новини ПравоПоруч ↗</a>'+btn('sites','Корисні сайти')+btn('priv','Конфіденційність')}
@@ -77,14 +77,13 @@ function form(){back(true);app.innerHTML=`<h1>Заявка адвокату</h1>
 <label>Тема<select id="t"><option>Обшук</option><option>Служба</option><option>Виплати</option><option>Запити</option><option>ДТП</option><option>Розлучення</option><option>Кримінальна справа</option><option>Інше</option></select></label>
 <label>Місто або область<input id="c" maxlength="60"></label>
 <label>Що сталося (без прізвищ і номерів документів)<textarea id="d" rows="5" maxlength="700"></textarea></label>
-<label>Як з вами зв’язатися (телефон або @нік)<input id="k" maxlength="60"></label>
 <label class="ok"><input type="checkbox" id="ok">Погоджуюсь передати ці дані адвокату-партнеру</label>
 <p id="e" role="alert"></p><button class="primary" data-p="send">Надіслати заявку</button><button data-p="home">Назад у меню</button>`}
 function send(){const v=i=>document.getElementById(i).value.trim();const say=m=>document.getElementById('e').textContent=m;
-if(!v('c')||!v('d')||!v('k'))return say('Заповніть місто, опис і контакт.');
+if(!v('c')||!v('d'))return say('Заповніть місто та опис.');
 if(!document.getElementById('ok').checked)return say('Позначте згоду на передачу даних.');
 if(!tg||tg.platform==="unknown")return say('Відкрийте форму з бота в Telegram.');
-tg.sendData(JSON.stringify({t:v('t'),c:v('c'),d:v('d'),k:v('k')}))}
+tg.sendData(JSON.stringify({t:v('t'),c:v('c'),d:v('d'),k:''}))}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;p==='home'?home():p==='form'?form():p==='send'?send():page(p);if(p!=='send'&&p!=='copy'&&p!=='jsend')scrollTo(0,0)});
 home();
 </script></body></html>
